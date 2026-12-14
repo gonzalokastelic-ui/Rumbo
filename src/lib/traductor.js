@@ -29,6 +29,7 @@ export const FRASES = [
   'Necesito un médico.',
 ];
 
+const API = 'https://api.mymemory.translated.net/get';
 export const MAX_CARACTERES = 450;
 
 // MyMemory a veces devuelve comillas y apostrofes como entidades HTML
@@ -38,7 +39,7 @@ const limpiar = (t) => t.replace(/&#39;|&quot;|&amp;|&lt;|&gt;/g, (e) => ENTIDAD
 export async function traducir(texto, idioma, { signal } = {}) {
   const q = texto.trim().slice(0, MAX_CARACTERES);
   if (!q) throw new Error('vacio');
-  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=es|${idioma}`;
+  const url = `${API}?q=${encodeURIComponent(q)}&langpair=es|${idioma}`;
 
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`http-${res.status}`);
