@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { CalendarPlus, CaretRight, Clock, DotsSixVertical, MapPin, Plus, SortAscending, Trash, X } from '@phosphor-icons/react';
+import { ArrowUpRight, CalendarPlus, CaretRight, Clock, DotsSixVertical, MapPin, MapTrifold, Plus, SortAscending, Trash, X } from '@phosphor-icons/react';
 import { useSub } from '../../lib/useSub.js';
 import { diasDelViaje, formatoDia, hoyISO, parseISO, sumarDias } from '../../lib/fechas.js';
 import { mensajeError } from '../../lib/viajes.js';
@@ -24,6 +24,8 @@ import { Cargando, useToast } from '../../components/ui.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { cita, crearRegistro } from '../../lib/actividad.js';
 import { descargarICS } from '../../lib/ics.js';
+import { linkLugar, linkRecorrido, mapaEmbebido } from '../../lib/mapas.js';
+import { DESTINOS_POR_ID } from '../../data/destinos.js';
 
 const porOrden = (a, b) => (a.orden ?? 0) - (b.orden ?? 0);
 
@@ -154,7 +156,7 @@ function Evento({ evento, editable, onAbrir }) {
   );
 }
 
-function Dia({ dia, eventos, editable, onAbrir, onAgregar, onReordenar }) {
+function Dia({ dia, eventos, ciudad, editable, onAbrir, onAgregar, onReordenar }) {
   const [agregando, setAgregando] = useState(false);
   const [titulo, setTitulo] = useState('');
   const [hora, setHora] = useState('');
@@ -184,6 +186,10 @@ function Dia({ dia, eventos, editable, onAbrir, onAgregar, onReordenar }) {
     setHora('');
   };
 
+  // Lugares del dia en el orden del itinerario, para armar el recorrido en Google Maps
+  const lugares = eventos.map((e) => e.lugar).filter(Boolean);
+  const recorrido = dia.fecha ? linkRecorrido(lugares, ciudad) : null;
+
   const desordenado = eventos.some((e, i) => {
     const sig = eventos.slice(i + 1).find((x) => x.hora);
     return e.hora && sig && sig.hora < e.hora;
@@ -196,11 +202,18 @@ function Dia({ dia, eventos, editable, onAbrir, onAgregar, onReordenar }) {
           {dia.n ? `Día ${dia.n}` : 'Fuera de las fechas del viaje'}
           {dia.fecha && <span className="muted dia__fecha">{formatoDia(dia.fecha)}</span>}
         </h3>
-        {editable && desordenado && (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={ordenarPorHora}>
-            <SortAscending size={16} /> Ordenar por hora
-          </button>
-        )}
+        <div className="dia__acciones">
+          {recorrido && (
+            <a className="btn btn--ghost btn--sm" href={recorrido} target="_blank" rel="noreferrer">
+              <MapTrifold size={16} /> {lugares.length > 1 ? 'Ver recorrido' : 'Ver en el mapa'}
+            </a>
+          )}
+          {editable && desordenado && (
+            <button type="button" className="btn btn--ghost btn--sm" onClick={ordenarPorHora}>
+              <SortAscending size={16} /> Ordenar por hora
+            </button>
+          )}
+        </div>
       </header>
 
       {eventos.length > 0 ? (
@@ -256,7 +269,7 @@ function Dia({ dia, eventos, editable, onAbrir, onAgregar, onReordenar }) {
   );
 }
 
-function EventoDrawer({ evento, dias, editable, onPatch, onDelete, onClose }) {
+function EventoDrawer({ evento, dias, ciudad, editable, onPatch, onDelete, onClose }) {
   const cerrar = useRef(null);
   const tituloRef = useRef(null);
 
@@ -369,6 +382,21 @@ function EventoDrawer({ evento, dias, editable, onPatch, onDelete, onClose }) {
               disabled={!editable}
               onBlur={blur('lugar', evento.lugar || '', (v) => v.trim())}
             />
+            {evento.lugar && (
+              <div className="mapa">
+                <iframe
+                  key={evento.lugar}
+                  className="mapa__frame"
+                  title={`Mapa de ${evento.lugar}`}
+                  src={mapaEmbebido(evento.lugar, ciudad)}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+                <a className="mapa__link" href={linkLugar(evento.lugar, ciudad)} target="_blank" rel="noreferrer">
+                  Abrir en Google Maps <ArrowUpRight size={14} />
+                </a>
+              </div>
+            )}
           </div>
 
           <div className="field">
@@ -407,6 +435,7 @@ export default function Itinerario({ trip, editable, store }) {
     [store, trip.id],
   );
   const dias = useMemo(() => diasDelViaje(trip.fechaIda, trip.fechaVuelta), [trip.fechaIda, trip.fechaVuelta]);
+  const ciudad = DESTINOS_POR_ID[trip.destinoId]?.ciudadPrincipal;
 
   const { porDia, fuera } = useMemo(() => {
     const m = new Map(dias.map((d) => [d.fecha, []]));
@@ -490,6 +519,7 @@ export default function Itinerario({ trip, editable, store }) {
             key={diaSel.fecha}
             dia={diaSel}
             eventos={porDia.get(diaSel.fecha) || []}
+            ciudad={ciudad}
             editable={editable}
             onAbrir={setAbiertoId}
             onAgregar={agregar}
@@ -501,6 +531,7 @@ export default function Itinerario({ trip, editable, store }) {
         <Dia
           dia={{ fecha: null }}
           eventos={fuera}
+          ciudad={ciudad}
           editable={editable}
           onAbrir={setAbiertoId}
           onAgregar={agregar}
@@ -511,6 +542,7 @@ export default function Itinerario({ trip, editable, store }) {
         <EventoDrawer
           evento={abierto}
           dias={dias}
+          ciudad={ciudad}
           editable={editable}
           onPatch={patch}
           onDelete={borrar}

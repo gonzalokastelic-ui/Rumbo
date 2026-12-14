@@ -15,9 +15,11 @@ Rumbo **no vende** pasajes ni alojamiento: organiza y recomienda.
 - **Requisitos según los pasajeros**: menores, bebés, mayores de 65 y otras nacionalidades suman sus trámites. Los trámites personales (pasaporte, visa, seguro) se tildan por pasajero dentro de cada ítem.
 - **Estados por ítem** (pendiente, en trámite, listo), fecha límite opcional, costo, responsable, notas y link. Se reordenan arrastrando.
 - **Itinerario por día**: actividades con hora y lugar para cada día del viaje; los ítems del checklist se pueden agendar.
+- **Google Maps en el itinerario**: cada actividad con lugar muestra un mapa y un link para abrirlo en Maps, y cada día tiene el recorrido completo en el orden del itinerario.
 - **Perfil mínimo** al registrarse: nombre, fecha de nacimiento y nacionalidad.
 - **Presupuesto** total, por persona y por categoría.
 - **Recomendados**: calendario de precios de vuelos, aerolíneas directas, hoteles y actividades, con links a SlickTrip y Brek ya cargados con tus fechas.
+- **Traductor de frases** (API de MyMemory): en Recomendados, escribís en español y lo pasás al idioma del destino, con frases frecuentes para tocar y copiar.
 - **Grupos y roles**: invitás por link, elegís editor o solo lectura, cambiás el rol o cerrás el link cuando quieras.
 - **Comentarios por ítem**: organizador y editores comentan dentro de cada ítem; los lectores los leen.
 - **Actividad del grupo**: quién agregó, tachó, agendó o comentó cada cosa, en la pestaña Grupo.
@@ -40,7 +42,7 @@ npm run dev
 Otros comandos:
 
 ```bash
-npm test         # 40 tests de la lógica (requisitos, pasajeros, fechas, .ics, capa de datos)
+npm test         # 48 tests de la lógica (requisitos, pasajeros, fechas, .ics, mapas, traductor, capa de datos)
 npm run lint
 npm run build && npm run preview
 ```

@@ -2405,3 +2405,100 @@ button.tcal__cell:hover {
     display: none;
   }
 }
+
+/* ---------- Traductor (Recomendados) ---------- */
+.trad > header {
+  display: grid;
+  gap: 6px;
+}
+
+.trad__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.trad__btn {
+  min-height: 46px;
+}
+
+.trad__frases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.trad__chip {
+  cursor: pointer;
+  white-space: normal;
+  text-align: left;
+}
+
+.trad__chip:hover:not(:disabled) {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--red-hi);
+}
+
+.trad__res {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--glass-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.trad__orig {
+  font-size: 0.88rem;
+}
+
+.trad__out {
+  font-size: 1.3rem;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+
+.trad__pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 720px) {
+  .trad__form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Mapa en el itinerario ---------- */
+.mapa {
+  display: grid;
+  gap: 8px;
+}
+
+.mapa__frame {
+  width: 100%;
+  height: 200px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--glass-2);
+}
+
+.mapa__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+  font-size: 0.88rem;
+  font-weight: 550;
+}
+
+.dia__acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}

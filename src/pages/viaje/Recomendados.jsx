@@ -5,6 +5,7 @@ import { calendario, datosDestino, linkBrek, linkVuelos, REFERENCIA, resumenPrec
 import { diasEntre, formatoCorto, formatoLargo, sumarDias } from '../../lib/fechas.js';
 import { mensajeError } from '../../lib/viajes.js';
 import { useToast } from '../../components/ui.jsx';
+import Traductor from '../../components/Traductor.jsx';
 
 export default function Recomendados({ trip, items, editable, store }) {
   const toast = useToast();
@@ -271,6 +272,9 @@ export default function Recomendados({ trip, items, editable, store }) {
         </ul>
         <p className="muted rec-card__fine">Costos orientativos por persona. Confirmá precios y horarios con cada lugar.</p>
       </section>
+
+      {/* ---- Traductor ---- */}
+      <Traductor destino={dest} />
     </div>
   );
 }
